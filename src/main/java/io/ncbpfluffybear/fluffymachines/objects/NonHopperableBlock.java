@@ -9,25 +9,17 @@ import io.github.thebusybiscuit.slimefun4.api.items.ItemGroup;
 import io.github.thebusybiscuit.slimefun4.api.items.SlimefunItem;
 import io.github.thebusybiscuit.slimefun4.api.items.SlimefunItemStack;
 import io.github.thebusybiscuit.slimefun4.api.recipes.RecipeType;
-import me.mrCookieSlime.Slimefun.api.BlockStorage;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.inventory.InventoryMoveItemEvent;
-import org.bukkit.event.inventory.InventoryType;
+import io.github.thebusybiscuit.slimefun4.core.attributes.NotHopperable;
 import org.bukkit.inventory.ItemStack;
 
-public class NonHopperableBlock extends SlimefunItem {
+/**
+ * Bloques cuyo material vanilla tiene inventario propio (BARREL, SMOKER, COMPOSTER,
+ * BLAST_FURNACE). El @EventHandler que habia aqui nunca se registraba (un SlimefunItem
+ * no es Listener), asi que las tolvas metian items en el contenedor vanilla oculto y
+ * desaparecian. NotHopperable hace que el HopperListener del nucleo cancele la tolva.
+ */
+public class NonHopperableBlock extends SlimefunItem implements NotHopperable {
     public NonHopperableBlock(ItemGroup category, SlimefunItemStack item, RecipeType recipeType, ItemStack[] recipe) {
         super(category, item, recipeType, recipe);
-    }
-
-    @EventHandler
-    public void onHopper(InventoryMoveItemEvent e) {
-        if (e.getSource().getType() == InventoryType.HOPPER && e.getDestination().getLocation() != null
-                && BlockStorage.hasBlockInfo(e.getDestination().getLocation())
-                && BlockStorage.check(e.getDestination().getLocation()) instanceof NonHopperableBlock
-        ) {
-            e.setCancelled(true);
-        }
-
     }
 }

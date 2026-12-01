@@ -454,10 +454,8 @@ public class Barrel extends NonHopperableBlock implements DoubleHologramOwner {
 
 
                 if (fits(inv, clone, OUTPUT_SLOTS)) {
-                    int amount = clone.getMaxStackSize();
-
-                    setStored(b, stored - amount);
-                    pushItem(inv, clone, OUTPUT_SLOTS);
+                    int amount = clone.getAmount();
+                    setStored(b, stored - amount + leftoverAmount(pushItem(inv, clone, OUTPUT_SLOTS)));
                     updateMenu(b, inv, false, capacity);
                 }
 
@@ -466,12 +464,19 @@ public class Barrel extends NonHopperableBlock implements DoubleHologramOwner {
                 ItemStack clone = new CustomItemStack(Utils.unKeyItem(displayItem), stored);
 
                 if (fits(inv, clone, OUTPUT_SLOTS)) {
-                    setStored(b, 0);
-                    pushItem(inv, clone, OUTPUT_SLOTS);
+                    setStored(b, leftoverAmount(pushItem(inv, clone, OUTPUT_SLOTS)));
                     updateMenu(b, inv, false, capacity);
                 }
             }
         }
+    }
+
+    /**
+     * fits() acaba en InvUtils.fits, que no compara PDC ni datos de pocion; pushItem si, y puede
+     * rechazar parte del stack. Lo que no entro debe volver al conteo en vez de perderse.
+     */
+    private static int leftoverAmount(@Nullable ItemStack leftover) {
+        return leftover == null ? 0 : leftover.getAmount();
     }
 
     private void registerItem(Block b, BlockMenu inv, int slot, ItemStack item, int capacity, int stored) {
